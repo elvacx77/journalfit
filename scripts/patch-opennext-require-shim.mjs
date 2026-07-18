@@ -55,6 +55,20 @@ const nodeOsShim = {
   },
 };
 
+const nodeTimersShim = {
+  ...nodeTimersCompat,
+  clearImmediate:
+    nodeTimersCompat.clearImmediate ??
+    ((handle) => {
+      clearTimeout(handle);
+    }),
+  setImmediate:
+    nodeTimersCompat.setImmediate ??
+    ((callback, ...args) => {
+      return setTimeout(callback, 0, ...args);
+    }),
+};
+
 function require(specifier) {
   switch (specifier) {
     case "async_hooks":
@@ -80,7 +94,7 @@ function require(specifier) {
     case "node:stream/web":
       return nodeStreamWeb;
     case "node:timers":
-      return nodeTimersCompat;
+      return nodeTimersShim;
     case "node:timers/promises":
       return nodeTimersPromises;
     case "url":
