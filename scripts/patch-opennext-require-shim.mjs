@@ -69,6 +69,10 @@ const nodeTimersShim = {
     }),
 };
 
+const nodeTimersPromisesShim = {
+  ...nodeTimersPromises,
+};
+
 function require(specifier) {
   switch (specifier) {
     case "async_hooks":
@@ -96,7 +100,7 @@ function require(specifier) {
     case "node:timers":
       return nodeTimersShim;
     case "node:timers/promises":
-      return nodeTimersPromises;
+      return nodeTimersPromisesShim;
     case "url":
     case "node:url":
       return nodeUrl;
