@@ -125,8 +125,22 @@ function require(specifier) {
 
 `;
 
-const source = readFileSync(handlerPath, "utf8");
+const fastImmediateMutation =
+  'function install(){{debug2?.("installing fast setImmediate patch");let nodeTimers=require("node:timers");globalThis.setImmediate=nodeTimers.setImmediate=patchedSetImmediate,globalThis.clearImmediate=nodeTimers.clearImmediate=patchedClearImmediate;let nodeTimersPromises=require("node:timers/promises");nodeTimersPromises.setImmediate=patchedSetImmediatePromise,process.nextTick=patchedNextTick}}';
+
+const fastImmediateSafePatch =
+  'function install(){{debug2?.("installing fast setImmediate patch");globalThis.setImmediate=patchedSetImmediate,globalThis.clearImmediate=patchedClearImmediate,process.nextTick=patchedNextTick}}';
+
+let source = readFileSync(handlerPath, "utf8");
+
+if (source.includes(fastImmediateMutation)) {
+  source = source.replace(fastImmediateMutation, fastImmediateSafePatch);
+} else {
+  console.warn("OpenNext fast-setImmediate mutation pattern was not found.");
+}
 
 if (!source.includes(marker)) {
   writeFileSync(handlerPath, shim + source);
+} else {
+  writeFileSync(handlerPath, source);
 }
