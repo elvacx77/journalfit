@@ -1,7 +1,9 @@
 .next
+.open-next
 node_modules
 out
 dist
+.wrangler
 .env
 .env.local
 *.log
