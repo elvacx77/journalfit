@@ -1,0 +1,114 @@
+import { readFileSync, writeFileSync } from "node:fs";
+
+const handlerPath = ".open-next/server-functions/default/handler.mjs";
+const marker = "/* JournalFit OpenNext require shim */";
+
+const shim = `${marker}
+import * as nodeAsyncHooks from "node:async_hooks";
+import * as nodeBuffer from "node:buffer";
+import * as nodeCrypto from "node:crypto";
+import * as nodePath from "node:path";
+import * as nodeStream from "node:stream";
+import * as nodeStreamPromises from "node:stream/promises";
+import * as nodeStreamWeb from "node:stream/web";
+import * as nodeTimersCompat from "node:timers";
+import * as nodeTimersPromises from "node:timers/promises";
+import * as nodeUrl from "node:url";
+import * as nodeUtil from "node:util";
+
+const nodeFsShim = {
+  appendFileSync() {},
+  existsSync() {
+    return false;
+  },
+  mkdirSync() {},
+  readFileSync() {
+    throw new Error("File reads are not available in the Cloudflare worker runtime.");
+  },
+  writeFileSync() {},
+};
+
+const nodeOsShim = {
+  arch() {
+    return "x64";
+  },
+  cpus() {
+    return [];
+  },
+  endianness() {
+    return "LE";
+  },
+  homedir() {
+    return "/";
+  },
+  platform() {
+    return "linux";
+  },
+  release() {
+    return "0.0.0";
+  },
+  tmpdir() {
+    return "/tmp";
+  },
+  type() {
+    return "Cloudflare Workers";
+  },
+};
+
+function require(specifier) {
+  switch (specifier) {
+    case "async_hooks":
+    case "node:async_hooks":
+      return nodeAsyncHooks;
+    case "buffer":
+    case "node:buffer":
+      return nodeBuffer;
+    case "crypto":
+    case "node:crypto":
+      return nodeCrypto;
+    case "fs":
+    case "node:fs":
+      return nodeFsShim;
+    case "path":
+    case "node:path":
+      return nodePath;
+    case "stream":
+    case "node:stream":
+      return nodeStream;
+    case "node:stream/promises":
+      return nodeStreamPromises;
+    case "node:stream/web":
+      return nodeStreamWeb;
+    case "node:timers":
+      return nodeTimersCompat;
+    case "node:timers/promises":
+      return nodeTimersPromises;
+    case "url":
+    case "node:url":
+      return nodeUrl;
+    case "util":
+    case "node:util":
+      return nodeUtil;
+    case "os":
+    case "node:os":
+      return nodeOsShim;
+    case "http":
+    case "https":
+    case "module":
+    case "node:inspector":
+    case "node:zlib":
+    case "vm":
+    case "worker_threads":
+      return {};
+    default:
+      throw new Error(\`Dynamic require of "\${specifier}" is not supported in this worker bundle.\`);
+  }
+}
+
+`;
+
+const source = readFileSync(handlerPath, "utf8");
+
+if (!source.includes(marker)) {
+  writeFileSync(handlerPath, shim + source);
+}
