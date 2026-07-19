@@ -16,14 +16,40 @@ import * as nodeTimersPromises from "node:timers/promises";
 import * as nodeUrl from "node:url";
 import * as nodeUtil from "node:util";
 
+function unavailableFileRead() {
+  throw new Error("File reads are not available in the Cloudflare worker runtime.");
+}
+
 const nodeFsShim = {
   appendFileSync() {},
+  close() {},
+  closeSync() {},
   existsSync() {
     return false;
   },
+  fstat() {},
+  fstatSync() {
+    return undefined;
+  },
+  lstat() {},
+  lstatSync() {
+    return undefined;
+  },
   mkdirSync() {},
-  readFileSync() {
-    throw new Error("File reads are not available in the Cloudflare worker runtime.");
+  open() {},
+  openSync() {
+    return undefined;
+  },
+  promises: {
+    readFile: unavailableFileRead,
+    readdir: async () => [],
+    stat: async () => undefined,
+  },
+  readFile: unavailableFileRead,
+  readFileSync: unavailableFileRead,
+  stat() {},
+  statSync() {
+    return undefined;
   },
   writeFileSync() {},
 };
