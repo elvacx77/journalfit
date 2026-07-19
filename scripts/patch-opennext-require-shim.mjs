@@ -203,7 +203,13 @@ const staticShellPatch = `const url = new URL(request.url);
             if (request.method === "GET" && url.pathname === "/favicon.ico") {
                 return new Response(null, { status: 204 });
             }
-            if (request.method === "GET" && url.pathname.startsWith("/_next/static/")) {
+            if (
+                request.method === "GET" &&
+                (url.pathname.startsWith("/_next/static/") ||
+                    url.pathname.startsWith("/icons/") ||
+                    url.pathname === "/manifest.webmanifest" ||
+                    url.pathname === "/sw.js")
+            ) {
                 return env.ASSETS.fetch(request);
             }`;
 

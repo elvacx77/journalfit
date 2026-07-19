@@ -105,6 +105,13 @@ nav a:hover {
   color: #0f172a;
 }
 
+.top-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
 .ghost {
   border: 1px solid var(--line);
   border-radius: 8px;

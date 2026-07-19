@@ -1,6 +1,11 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+
+type BeforeInstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
+};
 
 type ManuscriptInput = {
   title: string;
@@ -229,7 +234,9 @@ const INITIAL_PROFILE_INPUT: JournalProfileInput = {
 };
 
 export default function Home() {
-  const [mode, setMode] = useState<"match" | "intelligence">("match");
+  const [mode, setMode] = useState<"match" | "intelligence">("intelligence");
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [isStandalone, setIsStandalone] = useState(false);
   const [input, setInput] = useState<ManuscriptInput>(INITIAL_INPUT);
   const [analysis, setAnalysis] = useState<AnalyzeResult | null>(null);
   const [selectedSourceId, setSelectedSourceId] = useState<string | null>(null);
@@ -245,6 +252,20 @@ export default function Home() {
     if (!analysis?.results.length) return null;
     return analysis.results.find((result) => result.sourceId === selectedSourceId) || analysis.results[0];
   }, [analysis, selectedSourceId]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(display-mode: standalone)");
+    const standalone = mediaQuery.matches || Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone);
+    setIsStandalone(standalone);
+
+    function handleBeforeInstallPrompt(event: Event) {
+      event.preventDefault();
+      setInstallPrompt(event as BeforeInstallPromptEvent);
+    }
+
+    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    return () => window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+  }, []);
 
   async function analyze(event?: FormEvent) {
     event?.preventDefault();
@@ -306,6 +327,16 @@ export default function Home() {
     await navigator.clipboard.writeText(report);
   }
 
+  async function installApp() {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    if (choice.outcome === "accepted") {
+      setInstallPrompt(null);
+      setIsStandalone(true);
+    }
+  }
+
   return (
     <main>
       <header className="topbar">
@@ -320,9 +351,16 @@ export default function Home() {
           <a href="#product">Product</a>
           <a href="#analyzer">Workspace</a>
         </nav>
-        <button className="ghost" onClick={copyReport} disabled={mode === "intelligence" ? !profile?.report : !analysis?.report}>
-          Copy report
-        </button>
+        <div className="top-actions">
+          {installPrompt && !isStandalone ? (
+            <button className="ghost" onClick={installApp}>
+              Install app
+            </button>
+          ) : null}
+          <button className="ghost" onClick={copyReport} disabled={mode === "intelligence" ? !profile?.report : !analysis?.report}>
+            Copy report
+          </button>
+        </div>
       </header>
 
       <section className="hero" id="product">
@@ -358,11 +396,11 @@ export default function Home() {
       </section>
 
       <div className="mode-switch" id="analyzer">
-        <button className={mode === "match" ? "mode-button active" : "mode-button"} type="button" onClick={() => setMode("match")}>
-          Journal Matcher
-        </button>
         <button className={mode === "intelligence" ? "mode-button active" : "mode-button"} type="button" onClick={() => setMode("intelligence")}>
           Journal Intelligence
+        </button>
+        <button className={mode === "match" ? "mode-button active" : "mode-button"} type="button" onClick={() => setMode("match")}>
+          Journal Matcher
         </button>
       </div>
 
