@@ -126,6 +126,61 @@ nav a:hover {
   opacity: 0.5;
 }
 
+.install-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.42);
+}
+
+.install-dialog {
+  width: min(680px, 100%);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.22);
+  padding: 24px;
+}
+
+.install-dialog h2 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.install-dialog p {
+  margin: 10px 0 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.install-grid {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.install-grid article {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8fafc;
+  padding: 12px;
+}
+
+.install-grid strong,
+.install-grid span {
+  display: block;
+}
+
+.install-grid span {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
 main {
   max-width: 1440px;
   margin: 0 auto;

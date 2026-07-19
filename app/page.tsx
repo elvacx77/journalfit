@@ -236,6 +236,7 @@ const INITIAL_PROFILE_INPUT: JournalProfileInput = {
 export default function Home() {
   const [mode, setMode] = useState<"match" | "intelligence">("intelligence");
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [installHelpOpen, setInstallHelpOpen] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
   const [input, setInput] = useState<ManuscriptInput>(INITIAL_INPUT);
   const [analysis, setAnalysis] = useState<AnalyzeResult | null>(null);
@@ -328,12 +329,17 @@ export default function Home() {
   }
 
   async function installApp() {
-    if (!installPrompt) return;
+    if (!installPrompt) {
+      setInstallHelpOpen(true);
+      return;
+    }
     await installPrompt.prompt();
     const choice = await installPrompt.userChoice;
     if (choice.outcome === "accepted") {
       setInstallPrompt(null);
       setIsStandalone(true);
+    } else {
+      setInstallHelpOpen(true);
     }
   }
 
@@ -352,16 +358,45 @@ export default function Home() {
           <a href="#analyzer">Workspace</a>
         </nav>
         <div className="top-actions">
-          {installPrompt && !isStandalone ? (
-            <button className="ghost" onClick={installApp}>
-              Install app
-            </button>
-          ) : null}
+          <button className="ghost" onClick={installApp} disabled={isStandalone}>
+            {isStandalone ? "Installed" : "Install app"}
+          </button>
           <button className="ghost" onClick={copyReport} disabled={mode === "intelligence" ? !profile?.report : !analysis?.report}>
             Copy report
           </button>
         </div>
       </header>
+
+      {installHelpOpen ? (
+        <div className="install-overlay" role="dialog" aria-modal="true" aria-labelledby="install-title">
+          <section className="install-dialog">
+            <div>
+              <p className="kicker">Install JournalFit</p>
+              <h2 id="install-title">Add JournalFit to your device</h2>
+              <p>
+                If your browser does not show a native install prompt, use the browser menu to add JournalFit to your home screen or dock.
+              </p>
+            </div>
+            <div className="install-grid">
+              <article>
+                <strong>Chrome or Edge</strong>
+                <span>Open the browser menu and choose Install app, or look for the install icon in the address bar.</span>
+              </article>
+              <article>
+                <strong>iPhone or iPad</strong>
+                <span>Open this site in Safari, tap Share, then choose Add to Home Screen.</span>
+              </article>
+              <article>
+                <strong>Mac Safari</strong>
+                <span>Use File, then Add to Dock. The app will open in its own window.</span>
+              </article>
+            </div>
+            <button className="primary-button" type="button" onClick={() => setInstallHelpOpen(false)}>
+              Got it
+            </button>
+          </section>
+        </div>
+      ) : null}
 
       <section className="hero" id="product">
         <div className="hero-copy">
