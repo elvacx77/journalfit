@@ -479,6 +479,17 @@ select:focus {
   margin: 4px 0 0;
 }
 
+.notice {
+  margin: 0;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1e3a8a;
+  padding: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
 .suggestions {
   display: grid;
   gap: 8px;

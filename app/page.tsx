@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { analyzeManuscriptInBrowser } from "@/lib/client-matcher";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -257,6 +258,7 @@ export default function Home() {
   const [selectedSourceId, setSelectedSourceId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [analysisNotice, setAnalysisNotice] = useState<string | null>(null);
   const [profileInput, setProfileInput] = useState<JournalProfileInput>(INITIAL_PROFILE_INPUT);
   const [profile, setProfile] = useState<JournalProfileResult | null>(null);
   const [profileLoading, setProfileLoading] = useState(false);
@@ -286,6 +288,7 @@ export default function Home() {
     event?.preventDefault();
     setLoading(true);
     setError(null);
+    setAnalysisNotice(null);
     try {
       const response = await fetch("/api/analyze", {
         method: "POST",
@@ -298,7 +301,14 @@ export default function Home() {
       const results = Array.isArray(payload.results) ? payload.results : [];
       setSelectedSourceId((results[0] as JournalResult | undefined)?.sourceId || null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Analysis failed");
+      try {
+        const fallback = (await analyzeManuscriptInBrowser(input)) as AnalyzeResult;
+        setAnalysis(fallback);
+        setSelectedSourceId(fallback.results?.[0]?.sourceId || null);
+        setAnalysisNotice("The hosted API route was unavailable, so JournalFit completed this ranking in your browser using OpenAlex public metadata.");
+      } catch (fallbackError) {
+        setError(fallbackError instanceof Error ? fallbackError.message : err instanceof Error ? err.message : "Analysis failed");
+      }
     } finally {
       setLoading(false);
     }
@@ -461,6 +471,7 @@ export default function Home() {
           analyze={analyze}
           loading={loading}
           error={error}
+          notice={analysisNotice}
           analysis={analysis}
           selected={selected}
           setSelectedSourceId={setSelectedSourceId}
@@ -487,6 +498,7 @@ function ManuscriptJournalMatcher({
   analyze,
   loading,
   error,
+  notice,
   analysis,
   selected,
   setSelectedSourceId
@@ -496,6 +508,7 @@ function ManuscriptJournalMatcher({
   analyze: (event?: FormEvent) => Promise<void>;
   loading: boolean;
   error: string | null;
+  notice: string | null;
   analysis: AnalyzeResult | null;
   selected: JournalResult | null;
   setSelectedSourceId: (id: string) => void;
@@ -529,6 +542,7 @@ function ManuscriptJournalMatcher({
         <button className="primary-button" disabled={loading} type="submit">
           {loading ? "Ranking journals..." : "Rank top journals"}
         </button>
+        {notice && <p className="notice">{notice}</p>}
         {error && <p className="error">{error}</p>}
       </form>
 
