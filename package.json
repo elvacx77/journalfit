@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "build:cloudflare": "opennextjs-cloudflare build && node scripts/patch-opennext-require-shim.mjs",
+    "build:github-pages": "next build",
     "start": "next start",
     "lint": "next lint"
   },

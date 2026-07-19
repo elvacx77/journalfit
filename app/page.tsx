@@ -67,6 +67,9 @@ type JournalProfileInput = {
   includeYtd: boolean;
 };
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+const STATIC_EXPORT = process.env.NEXT_PUBLIC_STATIC_EXPORT === "true";
+
 type JournalSuggestion = {
   name: string;
   publisher: string;
@@ -292,6 +295,14 @@ export default function Home() {
     setError(null);
     setAnalysisNotice(null);
     try {
+      if (STATIC_EXPORT) {
+        const fallback = (await analyzeManuscriptInBrowser(input)) as AnalyzeResult;
+        setAnalysis(fallback);
+        setSelectedSourceId(fallback.results?.[0]?.sourceId || null);
+        setAnalysisNotice("JournalFit completed this ranking in your browser using OpenAlex public metadata.");
+        return;
+      }
+
       const response = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -323,6 +334,14 @@ export default function Home() {
     setProfileNotice(null);
     setProfileSuggestions([]);
     try {
+      if (STATIC_EXPORT) {
+        const fallback = (await profileJournalInBrowser(profileInput)) as JournalProfileResult;
+        setProfile(fallback);
+        setProfileSuggestions([]);
+        setProfileNotice("JournalFit completed this profile in your browser using OpenAlex public metadata.");
+        return;
+      }
+
       const response = await fetch("/api/journal-profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -387,7 +406,7 @@ export default function Home() {
       <header className="topbar">
         <a className="brand" href="#product" aria-label="JournalFit home">
           <span className="mark" aria-hidden="true">
-            <img src="/icons/journalfit-mark.svg" alt="" />
+            <img src={`${BASE_PATH}/icons/journalfit-mark.svg`} alt="" />
           </span>
           <span>
             <strong>JournalFit</strong>

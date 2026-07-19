@@ -1,5 +1,7 @@
 const CACHE_NAME = "journalfit-shell-v1";
-const SHELL_ASSETS = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+const SCOPE = new URL(self.registration.scope);
+const scopedPath = (path) => new URL(path, SCOPE).pathname;
+const SHELL_ASSETS = [scopedPath("./"), scopedPath("manifest.webmanifest"), scopedPath("icons/icon-192.png"), scopedPath("icons/icon-512.png")];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -39,6 +41,6 @@ self.addEventListener("fetch", (event) => {
         caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
         return response;
       })
-      .catch(() => caches.match(request).then((cached) => cached || caches.match("/")))
+      .catch(() => caches.match(request).then((cached) => cached || caches.match(scopedPath("./"))))
   );
 });
