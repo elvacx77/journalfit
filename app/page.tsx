@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { analyzeManuscriptInBrowser } from "@/lib/client-matcher";
+import { JournalProfileLookupError, profileJournalInBrowser } from "@/lib/client-journal-profile";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -263,6 +264,7 @@ export default function Home() {
   const [profile, setProfile] = useState<JournalProfileResult | null>(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
+  const [profileNotice, setProfileNotice] = useState<string | null>(null);
   const [profileSuggestions, setProfileSuggestions] = useState<JournalSuggestion[]>([]);
 
   const selected = useMemo(() => {
@@ -318,6 +320,7 @@ export default function Home() {
     event?.preventDefault();
     setProfileLoading(true);
     setProfileError(null);
+    setProfileNotice(null);
     setProfileSuggestions([]);
     try {
       const response = await fetch("/api/journal-profile", {
@@ -333,7 +336,18 @@ export default function Home() {
       }
       setProfile(payload as JournalProfileResult);
     } catch (err) {
-      setProfileError(err instanceof Error ? err.message : "Journal profile failed");
+      try {
+        const fallback = (await profileJournalInBrowser(profileInput)) as JournalProfileResult;
+        setProfile(fallback);
+        setProfileSuggestions([]);
+        setProfileNotice("The hosted journal-profile API route was unavailable, so JournalFit completed this profile in your browser using OpenAlex public metadata.");
+      } catch (fallbackError) {
+        setProfile(null);
+        if (fallbackError instanceof JournalProfileLookupError) {
+          setProfileSuggestions(fallbackError.suggestions);
+        }
+        setProfileError(fallbackError instanceof Error ? fallbackError.message : err instanceof Error ? err.message : "Journal profile failed");
+      }
     } finally {
       setProfileLoading(false);
     }
@@ -483,6 +497,7 @@ export default function Home() {
           profileJournal={profileJournal}
           loading={profileLoading}
           error={profileError}
+          notice={profileNotice}
           suggestions={profileSuggestions}
           profile={profile}
         />
@@ -619,6 +634,7 @@ function JournalIntelligence({
   profileJournal,
   loading,
   error,
+  notice,
   suggestions,
   profile
 }: {
@@ -627,6 +643,7 @@ function JournalIntelligence({
   profileJournal: (event?: FormEvent) => Promise<void>;
   loading: boolean;
   error: string | null;
+  notice: string | null;
   suggestions: JournalSuggestion[];
   profile: JournalProfileResult | null;
 }) {
@@ -658,6 +675,7 @@ function JournalIntelligence({
         <button className="primary-button" disabled={loading} type="submit">
           {loading ? "Profiling journal..." : "Profile journal"}
         </button>
+        {notice && <p className="notice">{notice}</p>}
         {error && (
           <div className="error">
             <strong>Journal not verified</strong>
