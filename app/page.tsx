@@ -233,6 +233,20 @@ const INITIAL_PROFILE_INPUT: JournalProfileInput = {
   includeYtd: false
 };
 
+async function readApiPayload(response: Response) {
+  const text = await response.text();
+  if (!text) return {};
+
+  try {
+    return JSON.parse(text) as Record<string, unknown>;
+  } catch {
+    const fallback = response.ok
+      ? "The server returned an unreadable response."
+      : `The server returned ${response.status}: ${text.slice(0, 140)}`;
+    return { error: fallback };
+  }
+}
+
 export default function Home() {
   const [mode, setMode] = useState<"match" | "intelligence">("intelligence");
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -278,10 +292,11 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(input)
       });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Analysis failed");
-      setAnalysis(payload);
-      setSelectedSourceId(payload.results?.[0]?.sourceId || null);
+      const payload = await readApiPayload(response);
+      if (!response.ok) throw new Error(String(payload.error || "Analysis failed"));
+      setAnalysis(payload as AnalyzeResult);
+      const results = Array.isArray(payload.results) ? payload.results : [];
+      setSelectedSourceId((results[0] as JournalResult | undefined)?.sourceId || null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Analysis failed");
     } finally {
@@ -300,13 +315,13 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(profileInput)
       });
-      const payload = await response.json();
+      const payload = await readApiPayload(response);
       if (!response.ok) {
         setProfile(null);
         setProfileSuggestions(Array.isArray(payload.suggestions) ? payload.suggestions : []);
-        throw new Error(payload.message || payload.error || "Journal profile failed");
+        throw new Error(String(payload.message || payload.error || "Journal profile failed"));
       }
-      setProfile(payload);
+      setProfile(payload as JournalProfileResult);
     } catch (err) {
       setProfileError(err instanceof Error ? err.message : "Journal profile failed");
     } finally {

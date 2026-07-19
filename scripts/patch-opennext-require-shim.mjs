@@ -116,6 +116,14 @@ const nodeTimersPromisesShim = {
   ...nodeTimersPromises,
 };
 
+const nodeModuleShim = {
+  builtinModules: [],
+  createRequire() {
+    return require;
+  },
+  Module: class {},
+};
+
 function require(specifier) {
   switch (specifier) {
     case "async_hooks":
@@ -159,6 +167,8 @@ function require(specifier) {
     case "node:https":
       return nodeHttpShim;
     case "module":
+    case "node:module":
+      return nodeModuleShim;
     case "node:inspector":
     case "node:zlib":
     case "vm":
@@ -177,12 +187,24 @@ const fastImmediateMutation =
 const fastImmediateSafePatch =
   'function install(){{debug2?.("installing fast setImmediate patch");globalThis.setImmediate=patchedSetImmediate,globalThis.clearImmediate=patchedClearImmediate,process.nextTick=patchedNextTick}}';
 
+const clientLoaderMutation =
+  'function wrapClientComponentLoader(ComponentMod){return"performance"in globalThis?{require:(...args)=>{let startTime=performance.now();clientComponentLoadStart===0&&(clientComponentLoadStart=startTime);try{return clientComponentLoadCount+=1,ComponentMod.__next_app__.require(...args)}finally{clientComponentLoadTimes+=performance.now()-startTime}},loadChunk:(...args)=>{let startTime=performance.now(),result=ComponentMod.__next_app__.loadChunk(...args);return result.finally(()=>{clientComponentLoadTimes+=performance.now()-startTime}),result}}:ComponentMod.__next_app__}';
+
+const clientLoaderSafePatch =
+  'function wrapClientComponentLoader(ComponentMod){if(!ComponentMod?.__next_app__)return void 0;return"performance"in globalThis?{require:(...args)=>{let startTime=performance.now();clientComponentLoadStart===0&&(clientComponentLoadStart=startTime);try{return clientComponentLoadCount+=1,ComponentMod.__next_app__.require(...args)}finally{clientComponentLoadTimes+=performance.now()-startTime}},loadChunk:(...args)=>{let startTime=performance.now(),result=ComponentMod.__next_app__.loadChunk(...args);return result.finally(()=>{clientComponentLoadTimes+=performance.now()-startTime}),result}}:ComponentMod.__next_app__}';
+
 let source = readFileSync(handlerPath, "utf8");
 
 if (source.includes(fastImmediateMutation)) {
   source = source.replace(fastImmediateMutation, fastImmediateSafePatch);
 } else {
   console.warn("OpenNext fast-setImmediate mutation pattern was not found.");
+}
+
+if (source.includes(clientLoaderMutation)) {
+  source = source.replace(clientLoaderMutation, clientLoaderSafePatch);
+} else if (!source.includes("if(!ComponentMod?.__next_app__)return void 0")) {
+  console.warn("OpenNext client component loader pattern was not found.");
 }
 
 if (!source.includes(marker)) {
