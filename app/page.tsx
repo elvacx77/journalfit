@@ -319,7 +319,6 @@ export default function Home() {
         <nav>
           <a href="#product">Product</a>
           <a href="#analyzer">Workspace</a>
-          <a href="#pipeline">Pipeline</a>
         </nav>
         <button className="ghost" onClick={copyReport} disabled={mode === "intelligence" ? !profile?.report : !analysis?.report}>
           Copy report
@@ -389,31 +388,6 @@ export default function Home() {
           profile={profile}
         />
       )}
-
-      <section className="section-band" id="pipeline">
-        <div>
-          <h2>Production pipeline</h2>
-          <p>JournalFit combines metadata retrieval, cached journal profiles, public OA evidence, optional institutional adapters, and final report generation.</p>
-        </div>
-        <div className="workflow">
-          <InfoCard title="1. Intake" text="Capture a manuscript title, abstract, article type, or a journal name with date-window controls." />
-          <InfoCard title="2. Discovery" text="Resolve journals, fetch works, and collect candidate-journal evidence from scholarly metadata." />
-          <InfoCard title="3. Profiling" text="Classify topic, method, affiliation, coverage, and time-trend signals." />
-          <InfoCard title="4. Report" text="Generate a transparent strategy brief with caveats and evidence-pool counts." />
-        </div>
-      </section>
-
-      <section className="section-band" id="pricing">
-        <div>
-          <h2>Commercial shape</h2>
-          <p>Charge for the investigation workflow, not just model output. Cache journal profiles to keep repeated reports fast and lower cost.</p>
-        </div>
-        <div className="pricing">
-          <InfoCard title="Free scan" text="$0 · one lightweight report for acquisition and validation." />
-          <InfoCard title="Single report" text="$19 · full journal strategy or intelligence report." featured />
-          <InfoCard title="Lab plan" text="$99/mo · saved reports, team sharing, and optional institutional keys." />
-        </div>
-      </section>
 
     </main>
   );

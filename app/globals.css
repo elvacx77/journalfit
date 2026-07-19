@@ -826,40 +826,6 @@ select:focus {
   line-height: 1.55;
 }
 
-.section-band {
-  display: grid;
-  gap: 16px;
-  margin-top: 18px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: var(--shadow);
-  padding: 20px;
-}
-
-.section-band h2 {
-  margin: 0;
-  font-size: 21px;
-}
-
-.section-band p {
-  max-width: 820px;
-  margin: 6px 0 0;
-  color: var(--muted);
-  line-height: 1.5;
-}
-
-.workflow,
-.pricing {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.pricing {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 .info-card {
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -922,8 +888,6 @@ select:focus {
   }
 
   .metrics,
-  .workflow,
-  .pricing,
   .three-col {
     grid-template-columns: 1fr 1fr;
   }
@@ -932,8 +896,6 @@ select:focus {
 @media (max-width: 540px) {
   .two-col,
   .metrics,
-  .workflow,
-  .pricing,
   .three-col {
     grid-template-columns: 1fr;
   }
