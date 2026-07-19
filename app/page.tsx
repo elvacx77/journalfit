@@ -394,10 +394,6 @@ export default function Home() {
             <small>Journal strategy intelligence</small>
           </span>
         </a>
-        <nav>
-          <a href="#product">Product</a>
-          <a href="#analyzer">Workspace</a>
-        </nav>
         <div className="top-actions">
           <button className="ghost" onClick={installApp} disabled={isStandalone}>
             {isStandalone ? "Installed" : "Install app"}

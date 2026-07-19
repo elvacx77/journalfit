@@ -89,31 +89,12 @@ a {
   height: 100%;
 }
 
-nav {
-  display: flex;
-  gap: 2px;
-  margin-left: auto;
-}
-
-nav a {
-  padding: 8px 10px;
-  border-radius: 8px;
-  color: #475569;
-  font-size: 13px;
-  font-weight: 750;
-  text-decoration: none;
-}
-
-nav a:hover {
-  background: #f1f5f9;
-  color: #0f172a;
-}
-
 .top-actions {
   display: flex;
   gap: 8px;
   align-items: center;
   flex-wrap: wrap;
+  margin-left: auto;
 }
 
 .ghost {
