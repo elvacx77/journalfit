@@ -54,6 +54,19 @@ const nodeFsShim = {
   writeFileSync() {},
 };
 
+class WorkerHttpAgent {
+  constructor(options = {}) {
+    Object.assign(this, options);
+  }
+
+  destroy() {}
+}
+
+const nodeHttpShim = {
+  Agent: WorkerHttpAgent,
+  globalAgent: new WorkerHttpAgent(),
+};
+
 const nodeOsShim = {
   arch() {
     return "x64";
@@ -137,7 +150,10 @@ function require(specifier) {
     case "node:os":
       return nodeOsShim;
     case "http":
+    case "node:http":
     case "https":
+    case "node:https":
+      return nodeHttpShim;
     case "module":
     case "node:inspector":
     case "node:zlib":
