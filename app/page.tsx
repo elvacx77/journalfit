@@ -386,7 +386,9 @@ export default function Home() {
     <main>
       <header className="topbar">
         <a className="brand" href="#product" aria-label="JournalFit home">
-          <span className="mark">J</span>
+          <span className="mark" aria-hidden="true">
+            <img src="/icons/journalfit-mark.svg" alt="" />
+          </span>
           <span>
             <strong>JournalFit</strong>
             <small>Journal strategy intelligence</small>
