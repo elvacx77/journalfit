@@ -1,7 +1,11 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 
 const handlerPath = ".open-next/server-functions/default/handler.mjs";
+const workerPath = ".open-next/worker.js";
+const prerenderedIndexPath = ".next/server/app/index.html";
+const assetIndexPath = ".open-next/assets/index.html";
 const marker = "/* JournalFit OpenNext require shim */";
+const staticShellMarker = "/* JournalFit static shell shortcut */";
 
 const shim = `${marker}
 import * as nodeAsyncHooks from "node:async_hooks";
@@ -185,4 +189,25 @@ if (!source.includes(marker)) {
   writeFileSync(handlerPath, shim + source);
 } else {
   writeFileSync(handlerPath, source);
+}
+
+copyFileSync(prerenderedIndexPath, assetIndexPath);
+
+let workerSource = readFileSync(workerPath, "utf8");
+const staticShellPatch = `const url = new URL(request.url);
+            ${staticShellMarker}
+            if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
+                const assetUrl = new URL("/index.html", request.url);
+                return env.ASSETS.fetch(new Request(assetUrl, request));
+            }
+            if (request.method === "GET" && url.pathname === "/favicon.ico") {
+                return new Response(null, { status: 204 });
+            }
+            if (request.method === "GET" && url.pathname.startsWith("/_next/static/")) {
+                return env.ASSETS.fetch(request);
+            }`;
+
+if (!workerSource.includes(staticShellMarker)) {
+  workerSource = workerSource.replace("const url = new URL(request.url);", staticShellPatch);
+  writeFileSync(workerPath, workerSource);
 }
